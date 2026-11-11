@@ -1,0 +1,11 @@
+FROM nginx:1.30.4
+
+WORKDIR /usr/share/nginx/html
+
+COPY src/userdata.html .
+
+# Any changes written here at runtime bypass the container layer
+VOLUME ["/usr/share/nginx/html"]
+
+EXPOSE 80
+CMD ["nginx", "-g", "daemon off;"]
