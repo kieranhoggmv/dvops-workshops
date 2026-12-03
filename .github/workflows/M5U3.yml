@@ -33,6 +33,18 @@ jobs:
         echo "Building app..."
         docker build --tag hello-doe:latest .
 
+    # Each GitHub-hosted job gets a fresh runner, so hand the image to the deploy job.
+    # (Under act both jobs share the local Docker daemon, which is why the lab doesn't need this.)
+    - name: Save Image
+      run: docker save --output hello-doe.tar hello-doe:latest
+
+    - name: Upload Image Artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: hello-doe-image
+        path: module-5/unit-3/solution/hello-doe.tar
+        retention-days: 1
+
   deploy:
     needs: [build]
     runs-on: ubuntu-latest
@@ -40,6 +52,14 @@ jobs:
       run:
         working-directory: .
     steps:
+    - name: Download Image Artifact
+      uses: actions/download-artifact@v4
+      with:
+        name: hello-doe-image
+
+    - name: Load Image
+      run: docker load --input hello-doe.tar
+
     - name: Kill existing apps
       run: |
         echo "Terminating any previous running app..."

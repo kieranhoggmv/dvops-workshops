@@ -27,13 +27,34 @@ jobs:
         run: |
           echo "Executing application compilation and container packaging..."
           docker build --tag retailstream:${{ env.APP_VERSION }} .
-  
+
+      # Each GitHub-hosted job gets a fresh runner, so hand the image to the deploy job.
+      # (Under act both jobs share the local Docker daemon, which is why the lab doesn't need this.)
+      - name: Save Image
+        run: docker save --output retailstream.tar retailstream:${{ env.APP_VERSION }}
+
+      - name: Upload Image Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: retailstream-image
+          path: module-5/unit-2/solution/retailstream.tar
+          retention-days: 1
+
   deploy:
     needs: [build]
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+
+      - name: Download Image Artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: retailstream-image
+          path: module-5/unit-2/solution
+
+      - name: Load Image
+        run: docker load --input retailstream.tar
 
       - name: Execute Blue/Green Deployment
         run: |
