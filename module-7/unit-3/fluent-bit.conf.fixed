@@ -1,0 +1,21 @@
+[SERVICE]
+    Flush         1
+    Log_Level     info
+    Daemon        off
+    Parsers_File  parsers.conf
+    Storage.path  /var/log/fluentbit/buffer
+
+[INPUT]
+    Name          tail
+    Path          /var/log/app/output.log
+    Tag           app.logs
+    Parser        json
+    Storage.type  filesystem
+
+[OUTPUT]
+    Name          file
+    Match         app.logs
+    File          app-consolidated.log
+    Path          /var/log
+    Format        plain
+    Retry_Limit   5

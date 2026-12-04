@@ -1,0 +1,10 @@
+[Unit]
+Description=Lab Cloud Agent
+
+[Service]
+ExecStart=python3 /etc/cloud-agent/agent.py
+Restart=on-failure
+Type=simple
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,82 @@
+services:
+  nginx-proxy:
+    image: nginx:1.31.7-alpine
+    container_name: m7u4-nginx-proxy
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./nginx:/etc/nginx/conf.d:ro
+    depends_on:
+      - app-primary
+      - app-recovery
+    networks:
+      - m7u4-network
+    restart: unless-stopped
+
+  app-primary:
+    image: m7u4-app:latest
+    container_name: m7u4-app-primary
+    ports:
+      - "5000:5000"
+    environment:
+      - PORT=5000
+      - NODE_ROLE=primary
+      - DB_HOST=postgres-db
+      - DB_NAME=appdb
+      - DB_USER=postgres
+      - DB_PASSWORD=postgrespassword
+      - DB_PORT=5432
+    depends_on:
+      postgres-db:
+        condition: service_healthy
+    networks:
+      - m7u4-network
+    restart: unless-stopped
+
+  app-recovery:
+    image: m7u4-app:latest
+    container_name: m7u4-app-recovery
+    ports:
+      - "5001:5001"
+    environment:
+      - PORT=5001
+      - NODE_ROLE=recovery
+      - DB_HOST=postgres-db
+      - DB_NAME=appdb
+      - DB_USER=postgres
+      - DB_PASSWORD=postgrespassword
+      - DB_PORT=5432
+    depends_on:
+      postgres-db:
+        condition: service_healthy
+    networks:
+      - m7u4-network
+    restart: "no"
+
+  postgres-db:
+    image: postgres:18.6-alpine
+    container_name: m7u4-postgres-db
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgrespassword
+    volumes:
+      - ./backups:/backups
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    networks:
+      - m7u4-network
+    restart: unless-stopped
+
+networks:
+  m7u4-network:
+    name: m7u4-network
+    driver: bridge
+
+volumes:
+  pgdata:

@@ -1,0 +1,25 @@
+{
+  "snapshot_metadata": {
+    "snapshot_id": "snap-20261018-040000-prod",
+    "timestamp": "2026-10-18T04:00:00Z",
+    "environment": "production-recovery",
+    "source_cluster": "primary-eu-west-2",
+    "database_name": "appdb"
+  },
+  "integrity": {
+    "archive_filename": "db-snapshot-latest.sql",
+    "sha256_checksum": "8b315a64fc273b664b3365ad444bd24085cdea3a861583109067cb939b671892",
+    "expected_tables": [
+      "users",
+      "accounts",
+      "transactions",
+      "audit_logs"
+    ],
+    "expected_record_counts": {
+      "users": 1500,
+      "accounts": 1500,
+      "transactions": 12450,
+      "audit_logs": 49800
+    }
+  }
+}

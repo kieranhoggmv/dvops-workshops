@@ -1,0 +1,11 @@
+[Unit]
+After=network.target
+Description=Lab Telemetry Server
+
+[Service]
+ExecStart=python3 /etc/telemetry-server/server.py
+Restart=on-failure
+Type=simple
+
+[Install]
+WantedBy=multi-user.target

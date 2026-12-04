@@ -1,0 +1,29 @@
+{
+  "agent_id": "vm-uk-prod-web-01",
+  "environment": "production",
+  "auth": {
+    "api_key": "uk-devops-lab-auth-key-88942",
+    "account_id": "883920194821",
+    "iam_role_arn": "arn:aws:iam::883920194821:role/CloudWatchAgentRole-Verified"
+  },
+  "telemetry": {
+    "endpoint_url": "http://localhost:8080/v1/telemetry",
+    "flush_interval_seconds": 3,
+    "batch_size": 10,
+    "max_retries": 3,
+    "backoff_factor": 2
+  },
+  "alerts": [
+    {
+      "rule_id": "SLO_SUSTAINED_CPU_SATURATION",
+      "metric_name": "cpu_utilization_percentage",
+      "threshold": 80.0,
+      "comparison": "GREATER_THAN",
+      "evaluation_periods": 3,
+      "period_seconds": 3,
+      "severity": "CRITICAL",
+      "target_webhook": "http://localhost:8080/webhook/pagerduty",
+      "runbook_url": "https://wiki.internal.retailcorp.co.uk/runbooks/high-cpu-saturation"
+    }
+  ]
+}
